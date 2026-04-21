@@ -1,0 +1,105 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{xeCJK}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+% 設定中文字體 (請確保系統中含有該字體，也可替換為標楷體 KaiTi)
+\setCJKmainfont{KaiTi} 
+
+% 設定程式碼區塊樣式
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    showstringspaces=false,
+    captionpos=b,
+    frame=single
+}
+
+\title{影像處理作業一：數位影像之邊緣偵測實作}
+
+\author{
+    \IEEEauthorblockN{蔡晟旭 (Tsai Cheng-Hsu)}
+    \IEEEauthorblockA{學號：1113405013\\
+    國立澎湖科技大學 資訊工程學系\\
+    Email: tsaichenghsu4686@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本報告旨在探討影像處理中的邊緣偵測（Edge Detection）技術。透過 Java 程式語言實作離散差分公式與 Sobel 算子，對複雜影像進行卷積運算，藉此擷取影像特徵。本次實驗選用英國鐵路 Class 350 電聯車影像作為測試對象，成功將其機械線條與環境輪廓完整呈現。
+\end{abstract}
+
+\section{數學基礎 (Mathematical Foundation)}
+影像邊緣定義為影像強度發生劇烈變化的區域。在數學上，這對應於影像函數 $f(x, y)$ 的一階導數極值。
+
+\subsection{有限差分 (Finite Difference)}
+由於數位影像是由離散像素組成，我們利用中心差分公式來近似偏導數：
+\begin{equation}
+I_x(x,y) \approx \frac{f(x+1, y) - f(x-1, y)}{2}
+\end{equation}
+\begin{equation}
+I_y(x,y) \approx \frac{f(x, y+1) - f(x, y-1)}{2}
+\end{equation}
+
+\subsection{Sobel 算子 (Sobel Operator)}
+為降低雜訊影響並提高偵測精確度，實作中採用 Sobel 算子進行 3x3 卷積運算，其水平（$G_x$）與垂直（$G_y$）卷積核如下：
+\[
+G_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}, \quad
+G_y = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 0 \\ -1 & -2 & -1 \end{bmatrix}
+\]
+
+\section{程式實作 (Implementation)}
+本實驗使用 Java 撰寫程式，主要流程包含：讀取原始影像、轉為灰階處理、套用卷積運算，以及使用圖形化介面（Swing）並排顯示結果。
+
+\begin{lstlisting}[language=Java, title={JAVA\_0421\_Assignments\_1.java}]
+// 核心運算片段
+int pixelX = 0;
+int pixelY = 0;
+for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+        Color color = new Color(originalImage.getRGB(x+j, y+i));
+        int gray = (color.getRed() + color.getGreen() + color.getBlue()) / 3;
+        pixelX += gray * sobelX[i+1][j+1];
+        pixelY += gray * sobelY[i+1][j+1];
+    }
+}
+int magnitude = (int) Math.sqrt((pixelX*pixelX) + (pixelY*pixelY));
+\end{lstlisting}
+
+\section{實驗結果分析 (Experimental Results)}
+\subsection{測試影像描述}
+本次測試影像為一張英國 \textbf{Class 350 電聯車} 停靠於月台的照片。該影像具有極其\textbf{複雜的軌道結構}、\textbf{上方高架電纜（Overhead Lines）}以及車頭精細的機械細節。
+
+\subsection{邊緣偵測成效}
+如圖 \ref{fig:comparison} 所示，程式成功捕捉到了車體的輪廓。特別是在高難度的電纜與碎石軌道區域，Sobel 算子展現了優異的提取能力，將複雜的平行線與雜亂的紋理清晰地轉化為白色像素邊緣。
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.24\textwidth]{input.jpg}
+    \includegraphics[width=0.24\textwidth]{output.png}
+    \caption{左圖為原始影像 (input.jpg)，右圖為邊緣偵測結果 (output.png)。}
+    \label{fig:comparison}
+\end{figure}
+
+\subsection{執行畫面}
+圖 \ref{fig:screenshot} 為程式執行時的終端機輸出，確認運算流程正確完成。
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.45\textwidth]{screenshot.png}
+    \caption{終端機執行截圖，顯示邊緣偵測運算已順利完成並儲存。}
+    \label{fig:screenshot}
+\end{figure}
+
+\section{結論 (Conclusion)}
+本實驗證明了透過簡單的離散數學運算，即可有效地在 Java 環境中實現電腦視覺的基礎功能。透過對 Class 350 電聯車的處理，我們觀察到邊緣偵測對於具有強烈幾何特徵（如軌道、電線）的物體有極佳的識別度。
+
+\end{document}
